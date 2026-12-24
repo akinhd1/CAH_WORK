@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Request Portal (2027)</title>
+  <style>
+    :root {
+      --navy: #0b192c;
+      --navy-light: #132743;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-800);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 24px;
+    }
+    .header .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #60a5fa;
+      margin-bottom: 4px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .header p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .body {
+      padding: 22px 24px;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 14px;
+      border: 1.5px solid var(--slate-300);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--slate-800);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--blue);
+    }
+    .field input.error {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+    .err-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rose);
+      background: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .err-msg.show { display: block; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--blue-hover); }
+    .btn-secondary {
+      background: var(--navy);
+      margin-top: 8px;
+    }
+    .btn-secondary:hover { background: var(--navy-light); }
+    .btn-outline {
+      background: #fff;
+      color: var(--slate-700);
+      border: 1.5px solid var(--slate-300);
+      margin-top: 8px;
+    }
+    .btn-outline:hover { background: var(--slate-50); }
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      border-radius: 12px;
+    }
+    .result-box.show { display: block; }
+    .result-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #065f46;
+      margin-bottom: 6px;
+    }
+    .payload {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+      border: 1px solid var(--emerald-border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--navy);
+      word-break: break-all;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .code-key {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 11px;
+      color: var(--slate-500);
+      text-align: center;
+    }
+
+    .history-card {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--slate-200);
+    }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .history-header h2 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      background: var(--slate-50);
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      background: #fff;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-dates {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .history-type {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pill-1 { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .pill-2 { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .pill-3 { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+    .history-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="eyebrow">CMD Team • 2027</div>
+      <h1>Leave Request Portal</h1>
+    </div>
+
+    <div class="body">
+      <div id="error-box" class="err-msg"></div>
+
+      <form id="leave-form" onsubmit="handleSubmit(event)">
+        <div class="field">
+          <label for="emp-code">Employee Code</label>
+          <input id="emp-code" type="text" placeholder="e.g. E006" maxlength="4" autocomplete="off"
+                 oninput="this.value = this.value.toUpperCase().trim(); this.classList.remove('error');" required />
+          <div class="hint">Valid format: E0XX</div>
+        </div>
+
+        <div class="field">
+          <label for="emp-pin">4-Digit PIN</label>
+          <input id="emp-pin" type="password" inputmode="numeric" placeholder="••••" maxlength="4"
+                 autocomplete="off" oninput="this.classList.remove('error');" required />
+          <div class="hint">Verified securely on the server</div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="start-date">Start Date</label>
+            <input id="start-date" type="date" min="2027-01-01" max="2027-12-31"
+                   onchange="syncEndDate()" required />
+          </div>
+          <div class="field">
+            <label for="end-date">End Date</label>
+            <input id="end-date" type="date" min="2027-01-01" max="2027-12-31" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="leave-type">Leave Type</label>
+          <select id="leave-type" required>
+            <option value="1">1 — Planned Leave</option>
+            <option value="2">2 — Privilege Leave</option>
+            <option value="3">3 — Compensatory Leave</option>
+            <option value="4">4 — Emergency Leave</option>
+            <option value="5">5 — Sick Leave</option>
+            <option value="6">6 — Menstruation Leave</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">Submit Leave Request</button>
+      </form>
+
+      <div id="result-box" class="result-box">
+        <div class="result-title">Request Ready (No Database Connected Yet)</div>
+        <div id="payload-text" class="payload"></div>
+        <button type="button" class="btn btn-secondary" onclick="copyPayload()">Copy Request Code</button>
+        <button type="button" class="btn btn-outline" onclick="shareWhatsApp()">Send via WhatsApp</button>
+      </div>
+
+      <div class="history-card">
+        <div class="history-header">
+          <h2>My Leave History</h2>
+          <button type="button" onclick="loadMyHistory()" style="background:var(--navy);color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">View History</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="history-empty">Enter your Employee Code &amp; PIN above, then click <strong>View History</strong>.</div>
+        </div>
+      </div>
+
+      <div class="code-key">
+        Built securely by <strong>Akinhd</strong> ❤️
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://yqdynmhzizzkueeskspl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_UW6c_-MFoBOjt_SCMqBqvg_eZDQQswK';
+
+    (function initDates() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      const def = today.startsWith('2027') ? today : '2027-01-08';
+      document.getElementById('start-date').value = def;
+      document.getElementById('end-date').value = def;
+    })();
+
+    function syncEndDate() {
+      const start = document.getElementById('start-date').value;
+      const endEl = document.getElementById('end-date');
+      if (start && (!endEl.value || endEl.value < start)) endEl.value = start;
+    }
+
+    function showError(msg, inputId) {
+      const box = document.getElementById('error-box');
+      box.textContent = msg;
+      box.classList.add('show');
+      if (inputId) document.getElementById(inputId).classList.add('error');
+    }
+
+    function clearError() {
+      const box = document.getElementById('error-box');
+      box.textContent = '';
+      box.classList.remove('show');
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      clearError();
+
+      const empCode = document.getElementById('emp-code').value.trim().toUpperCase();
+      const pin = document.getElementById('emp-pin').value.trim();
+      const startDate = document.getElementById('start-date').value;
+      const endDate = document.getElementById('end-date').value;
+      const typeCode = parseInt(document.getElementById('leave-type').value, 10);
+      const btn = e.target.querySelector('button[type="submit"]');
+
+      if (!/^E\d{3}$/.test(empCode)) {
+        showError('Please enter a valid Employee Code (e.g. E006).', 'emp-code');
+        return;
+      }
+      if (startDate > endDate) {
+        showError('End Date cannot be earlier than Start Date.', 'end-date');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_leave_request`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            p_emp_code: empCode,
+            p_pin: pin,
+            p_start_date: startDate,
+            p_end_date: endDate,
+            p_type_code: typeCode
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showError(data.error || data.message || 'Submission failed. Check your ID and PIN.', 'emp-pin');
+          return;
+        }
+
+        const box = document.getElementById('result-box');
+        box.innerHTML =
+          '<div class="result-title">Leave Request Submitted!</div>' +
+          '<p style="font-size:12px;color:#065f46;">Your manager will review it shortly. You can close this page.</p>';
+        box.classList.add('show');
+        e.target.reset();
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        const def = today.startsWith('2027') ? today : '2027-01-08';
+        document.getElementById('start-date').value = def;
+        document.getElementById('end-date').value = def;
+      } catch (err) {
+        showError('Network error. Please check your internet connection and try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Leave Request';
+      }
+    }
+
+    const LEAVE_TYPE_MAP = {
+      1: 'Planned Leave',
+      2: 'Privilege Leave',
+      3: 'Compensatory Leave',
+      4: 'Emergency Leave',
+      5: 'Sick Leave',
+      6: 'Menstruation Leave'
+    };
+    const STATUS_CODE_MAP = {
+      1: 'Pending',
+      2: 'Approved',
+      3: 'Rejected'
+    };
+
+    function fmtShortDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    async function loadMyHistory() {
+      clearError();
+      const empCode = document.getElementById('emp-code').value.trim().toUpperCase();
+      const pin = document.getElementById('emp-pin').value.trim();
+      const listEl = document.getElementById('history-list');
+
+      if (!/^E\d{3}$/.test(empCode)) {
+        showError('Enter your Employee Code (e.g. E006) to view history.', 'emp-code');
+        return;
+      }
+      if (!pin || pin.length !== 4) {
+        showError('Enter your 4-digit PIN to view history.', 'emp-pin');
+        return;
+      }
+
+      listEl.innerHTML = '<div class="history-empty">Loading...</div>';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_my_leaves`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ p_emp_code: empCode, p_pin: pin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showError(data.error || data.message || 'Could not load history. Check your ID and PIN.', 'emp-pin');
+          listEl.innerHTML = '<div class="history-empty">Unable to load history.</div>';
+          return;
+        }
+        const rows = data.rows || [];
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="history-empty">No leave requests found for ' + empCode + '.</div>';
+          return;
+        }
+        listEl.innerHTML = rows.map(r => {
+          const code = Number(r.status_code) || 1;
+          const label = STATUS_CODE_MAP[code] || 'Pending';
+          const typeName = LEAVE_TYPE_MAP[r.type_code] || ('Type ' + r.type_code);
+          const dateRange = r.start_date === r.end_date
+            ? fmtShortDate(r.start_date)
+            : `${fmtShortDate(r.start_date)} – ${fmtShortDate(r.end_date)}`;
+          return `
+            <div class="history-item">
+              <div>
+                <div class="history-dates">${dateRange}</div>
+                <div class="history-type">${typeName}</div>
+              </div>
+              <span class="pill pill-${code}">${label}</span>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div class="history-empty">Network error. Please try again.</div>';
+      }
+    }
+  </script>
+</body>
+</html>
