@@ -1,0 +1,21 @@
+{
+  "name": "CMD Leave Request Portal",
+  "short_name": "Leave Portal",
+  "description": "Submit and track team leave requests",
+  "start_url": "./leave_portal_supabase_4.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0b192c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
