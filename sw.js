@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cmd-leave-portal-v1';
+const CACHE_NAME = 'cmd-leave-portal-v2';
 const ASSETS = [
   './',
   './cmd_leave_portal.html',
