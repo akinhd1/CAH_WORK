@@ -1,7 +1,7 @@
 const CACHE_NAME = 'cmd-leave-portal-v1';
 const ASSETS = [
   './',
-  './leave_portal_supabase_4.html',
+  './cmd_leave_portal.html',
   './manifest.json'
 ];
 
