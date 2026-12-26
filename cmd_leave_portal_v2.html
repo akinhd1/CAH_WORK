@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Submit and track 2027 leave requests for the Customer Master Data team." />
+  <meta name="theme-color" content="#0b192c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Leave Request Portal (2027)</title>
+
+  <!-- Inline SVG favicon (prevents 404 console error when opened standalone) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b192c'/%3E%3Crect x='6' y='8' width='20' height='18' rx='3' fill='none' stroke='%2360a5fa' stroke-width='2.2'/%3E%3Cline x1='6' y1='13.5' x2='26' y2='13.5' stroke='%2360a5fa' stroke-width='2'/%3E%3Crect x='10' y='17' width='5' height='5' rx='1' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Preconnect to Supabase API to shave TLS/DNS latency off first request -->
+  <link rel="preconnect" href="https://yqdynmhzizzkueeskspl.supabase.co" crossorigin />
+
+  <style>
+    :root {
+      --navy: #0b192c;
+      --navy-light: #132743;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #60a5fa;
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      --emerald: #059669;
+      --emerald-text: #065f46;
+      --emerald-bg: #ecfdf5;
+      --emerald-bg-strong: #d1fae5;
+      --emerald-border: #a7f3d0;
+      --amber-text: #92400e;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-text: #9f1239;
+      --rose-bg: #fff1f2;
+      --rose-bg-strong: #ffe4e6;
+      --rose-border: #fecdd3;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --shadow-card: 0 4px 14px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--slate-100);
+      color: var(--slate-800);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 24px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue-soft);
+      margin-bottom: 4px;
+    }
+
+    .header h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .body {
+      padding: 22px 24px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--slate-800);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    #emp-code {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input::placeholder {
+      color: var(--slate-400);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    .field input:focus-visible,
+    .field select:focus-visible,
+    .btn:focus-visible {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: var(--focus-ring);
+    }
+
+    .field input.is-error,
+    .field select.is-error {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .field input.is-error:focus-visible {
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .date-field-group {
+      margin-bottom: 16px;
+    }
+
+    .date-field-group .field {
+      margin-bottom: 0;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .duration-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alert-box {
+      display: none;
+      font-size: 12.5px;
+      line-height: 1.45;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-error {
+      font-weight: 600;
+      color: var(--rose-text);
+      background: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+    }
+
+    .alert-success {
+      margin-top: 16px;
+      margin-bottom: 0;
+      color: var(--emerald-text);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .result-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .result-copy {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-compact {
+      width: auto;
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--navy);
+    }
+
+    .btn-compact:hover:not(:disabled) {
+      background: var(--navy-light);
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .history-card {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1.5px solid var(--slate-200);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .history-header h2 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .history-inline-err {
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      background: #fff;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-dates {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-type {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .pill-1 {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .pill-2 {
+      background: var(--emerald-bg-strong);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-3 {
+      background: var(--rose-bg-strong);
+      color: var(--rose-text);
+      border: 1px solid var(--rose-border);
+    }
+
+    .history-empty {
+      padding: 16px 14px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--slate-500);
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 11px;
+      color: var(--slate-500);
+      text-align: center;
+    }
+
+    @media (max-width: 380px) {
+      .body { padding: 18px 16px; }
+      .header { padding: 18px 16px; }
+      .row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <div class="eyebrow">CMD Team • 2027</div>
+      <h1>Leave Request Portal</h1>
+    </header>
+
+    <div class="body">
+      <div id="error-box" class="alert-box alert-error" role="alert" aria-live="assertive"></div>
+
+      <form id="leave-form" novalidate>
+        <div class="field">
+          <label for="emp-code">Employee Code</label>
+          <input id="emp-code" type="text" placeholder="e.g. E006" maxlength="4"
+                 autocomplete="username" autocapitalize="characters" spellcheck="false"
+                 aria-describedby="emp-code-hint" required />
+          <div id="emp-code-hint" class="hint">Format: E followed by 3 digits (e.g. E006)</div>
+        </div>
+
+        <div class="field">
+          <label for="emp-pin">4-Digit PIN</label>
+          <input id="emp-pin" type="password" inputmode="numeric" pattern="[0-9]{4}"
+                 placeholder="••••" maxlength="4" autocomplete="current-password"
+                 aria-describedby="emp-pin-hint" required />
+          <div id="emp-pin-hint" class="hint">4 digits only · Verified securely on the server</div>
+        </div>
+
+        <div class="date-field-group">
+          <div class="row">
+            <div class="field">
+              <label for="start-date">Start Date</label>
+              <input id="start-date" type="date" min="2027-01-01" max="2027-12-31" required />
+            </div>
+            <div class="field">
+              <label for="end-date">End Date</label>
+              <input id="end-date" type="date" min="2027-01-01" max="2027-12-31" required />
+            </div>
+          </div>
+          <div id="duration-hint" class="duration-hint" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+          <label for="leave-type">Leave Type</label>
+          <select id="leave-type" required>
+            <option value="1">1 — Planned Leave</option>
+            <option value="2">2 — Privilege Leave</option>
+            <option value="3">3 — Compensatory Leave</option>
+            <option value="4">4 — Emergency Leave</option>
+            <option value="5">5 — Sick Leave</option>
+            <option value="6">6 — Menstruation Leave</option>
+          </select>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn">Submit Leave Request</button>
+      </form>
+
+      <div id="result-box" class="alert-box alert-success" role="status" aria-live="polite">
+        <div class="result-title">Leave Request Submitted!</div>
+        <p class="result-copy">Your manager will review it shortly. You can close this page or check your history below.</p>
+      </div>
+
+      <section class="history-card" aria-labelledby="history-heading">
+        <div class="history-header">
+          <h2 id="history-heading">My Leave History</h2>
+          <button id="history-btn" type="button" class="btn btn-compact">View History</button>
+        </div>
+        <div id="history-error" class="alert-box alert-error history-inline-err" role="alert" aria-live="polite"></div>
+        <div id="history-list" class="history-list" aria-live="polite">
+          <div class="history-empty">Enter your Employee Code &amp; PIN above, then select <strong>View History</strong>.</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Built securely by <strong>Akinhd</strong>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. CONSTANTS & CACHED FORMATTERS
+      // =====================================================================
+      const SUPABASE_URL = 'https://yqdynmhzizzkueeskspl.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_UW6c_-MFoBOjt_SCMqBqvg_eZDQQswK';
+      const PLANNER_YEAR = '2027';
+      const MIN_DATE = `${PLANNER_YEAR}-01-01`;
+      const MAX_DATE = `${PLANNER_YEAR}-12-31`;
+      const DEFAULT_FALLBACK_DATE = `${PLANNER_YEAR}-01-08`;
+      const REQUEST_TIMEOUT_MS = 12000;
+
+      const EMP_CODE_RE = /^E\d{3}$/;
+      const PIN_RE = /^\d{4}$/;
+
+      const LEAVE_TYPE_MAP = Object.freeze({
+        1: 'Planned Leave',
+        2: 'Privilege Leave',
+        3: 'Compensatory Leave',
+        4: 'Emergency Leave',
+        5: 'Sick Leave',
+        6: 'Menstruation Leave'
+      });
+
+      const STATUS_CODE_MAP = Object.freeze({
+        1: 'Pending',
+        2: 'Approved',
+        3: 'Rejected'
+      });
+
+      const SHORT_DATE_FMT = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      // Cache DOM lookups once
+      const dom = {
+        form: document.getElementById('leave-form'),
+        empCode: document.getElementById('emp-code'),
+        empPin: document.getElementById('emp-pin'),
+        startDate: document.getElementById('start-date'),
+        endDate: document.getElementById('end-date'),
+        durationHint: document.getElementById('duration-hint'),
+        leaveType: document.getElementById('leave-type'),
+        submitBtn: document.getElementById('submit-btn'),
+        errorBox: document.getElementById('error-box'),
+        resultBox: document.getElementById('result-box'),
+        historyBtn: document.getElementById('history-btn'),
+        historyErr: document.getElementById('history-error'),
+        historyList: document.getElementById('history-list')
+      };
+
+      let isSubmitting = false;
+      let isLoadingHistory = false;
+
+      // =====================================================================
+      // 2. DATE & VALIDATION HELPERS
+      // =====================================================================
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function getDefaultDate() {
+        const d = new Date();
+        const today = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        return today.startsWith(PLANNER_YEAR) ? today : DEFAULT_FALLBACK_DATE;
+      }
+
+      function parseLocalDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function fmtShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        return SHORT_DATE_FMT.format(parseLocalDate(iso));
+      }
+
+      function countDaysInclusive(startIso, endIso) {
+        if (!startIso || !endIso || startIso > endIso) return { calendar: 0, weekdays: 0 };
+        const cur = parseLocalDate(startIso);
+        const end = parseLocalDate(endIso);
+        let calendar = 0;
+        let weekdays = 0;
+        while (cur <= end) {
+          calendar++;
+          const dow = cur.getDay();
+          if (dow !== 0 && dow !== 6) weekdays++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        return { calendar, weekdays };
+      }
+
+      function updateDurationHint() {
+        const start = dom.startDate.value;
+        const end = dom.endDate.value;
+        if (!start || !end || start > end) {
+          dom.durationHint.textContent = '';
+          return;
+        }
+        const { calendar, weekdays } = countDaysInclusive(start, end);
+        const calText = `${calendar} calendar day${calendar === 1 ? '' : 's'}`;
+        const wkText = `${weekdays} weekday${weekdays === 1 ? '' : 's'}`;
+        dom.durationHint.textContent = `${calText} (${wkText})`;
+      }
+
+      function resetDates() {
+        const def = getDefaultDate();
+        dom.startDate.value = def;
+        dom.endDate.value = def;
+        dom.endDate.min = def;
+        updateDurationHint();
+      }
+
+      function syncEndDate() {
+        const start = dom.startDate.value;
+        dom.endDate.min = start || MIN_DATE;
+        if (start && (!dom.endDate.value || dom.endDate.value < start)) {
+          dom.endDate.value = start;
+        }
+        clearFieldError(dom.startDate);
+        clearFieldError(dom.endDate);
+        updateDurationHint();
+      }
+
+      // =====================================================================
+      // 3. UI ERROR / STATUS HELPERS
+      // =====================================================================
+      function clearFieldError(input) {
+        if (!input) return;
+        input.classList.remove('is-error');
+        input.removeAttribute('aria-invalid');
+      }
+
+      function clearAlerts() {
+        dom.errorBox.textContent = '';
+        dom.errorBox.classList.remove('show');
+        dom.historyErr.textContent = '';
+        dom.historyErr.classList.remove('show');
+      }
+
+      function showError(msg, targetInput, box = dom.errorBox) {
+        box.textContent = msg;
+        box.classList.add('show');
+        if (targetInput) {
+          targetInput.classList.add('is-error');
+          targetInput.setAttribute('aria-invalid', 'true');
+          targetInput.focus();
+        }
+      }
+
+      function setButtonBusy(btn, busy, busyLabel, idleLabel) {
+        btn.disabled = busy;
+        btn.setAttribute('aria-busy', String(busy));
+        btn.textContent = '';
+        if (busy) {
+          const sp = document.createElement('span');
+          sp.className = 'spinner';
+          sp.setAttribute('aria-hidden', 'true');
+          btn.appendChild(sp);
+          btn.appendChild(document.createTextNode(busyLabel));
+        } else {
+          btn.textContent = idleLabel;
+        }
+      }
+
+      function setHistoryEmpty(message) {
+        dom.historyList.textContent = '';
+        const div = document.createElement('div');
+        div.className = 'history-empty';
+        div.textContent = message;
+        dom.historyList.appendChild(div);
+      }
+
+      function validateCredentials(box) {
+        const empCode = dom.empCode.value.trim().toUpperCase();
+        const pin = dom.empPin.value.trim();
+        dom.empCode.value = empCode;
+
+        if (!EMP_CODE_RE.test(empCode)) {
+          showError('Please enter a valid Employee Code (e.g. E006).', dom.empCode, box);
+          return null;
+        }
+        if (!PIN_RE.test(pin)) {
+          showError('Please enter your 4-digit numeric PIN.', dom.empPin, box);
+          return null;
+        }
+        return { empCode, pin };
+      }
+
+      // =====================================================================
+      // 4. SHARED SUPABASE RPC HELPER (TIMEOUT + SAFE JSON PARSING)
+      // =====================================================================
+      async function callRpc(fnName, payload) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          const raw = await res.text();
+          let data = null;
+          if (raw) {
+            try {
+              data = JSON.parse(raw);
+            } catch {
+              throw new Error(`Unexpected server response (HTTP ${res.status}).`);
+            }
+          }
+          return { ok: res.ok && Boolean(data && data.ok), status: res.status, data };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // =====================================================================
+      // 5. FORM SUBMISSION & HISTORY LOADING
+      // =====================================================================
+      async function handleSubmit(event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        clearAlerts();
+        dom.resultBox.classList.remove('show');
+
+        const creds = validateCredentials(dom.errorBox);
+        if (!creds) return;
+
+        const startDate = dom.startDate.value;
+        const endDate = dom.endDate.value;
+        const typeCode = Number.parseInt(dom.leaveType.value, 10);
+
+        if (!startDate || startDate < MIN_DATE || startDate > MAX_DATE) {
+          showError(`Start Date must be within ${PLANNER_YEAR}.`, dom.startDate);
+          return;
+        }
+        if (!endDate || endDate < MIN_DATE || endDate > MAX_DATE) {
+          showError(`End Date must be within ${PLANNER_YEAR}.`, dom.endDate);
+          return;
+        }
+        if (startDate > endDate) {
+          showError('End Date cannot be earlier than Start Date.', dom.endDate);
+          return;
+        }
+
+        isSubmitting = true;
+        setButtonBusy(dom.submitBtn, true, 'Submitting…', 'Submit Leave Request');
+
+        try {
+          const { ok, data, status } = await callRpc('submit_leave_request', {
+            p_emp_code: creds.empCode,
+            p_pin: creds.pin,
+            p_start_date: startDate,
+            p_end_date: endDate,
+            p_type_code: typeCode
+          });
+
+          if (!ok) {
+            const msg = (data && (data.error || data.message)) || `Submission failed (HTTP ${status}). Check your ID and PIN.`;
+            showError(msg, dom.empPin);
+            return;
+          }
+
+          dom.resultBox.classList.add('show');
+          dom.form.reset();
+          resetDates();
+        } catch (err) {
+          const msg = err && err.name === 'AbortError'
+            ? 'Request timed out. Please check your connection and try again.'
+            : (err && err.message && err.message.startsWith('Unexpected server response'))
+              ? err.message
+              : 'Network error. Please check your internet connection and try again.';
+          showError(msg);
+        } finally {
+          isSubmitting = false;
+          setButtonBusy(dom.submitBtn, false, 'Submitting…', 'Submit Leave Request');
+        }
+      }
+
+      async function loadMyHistory() {
+        if (isLoadingHistory) return;
+        clearAlerts();
+
+        const creds = validateCredentials(dom.historyErr);
+        if (!creds) return;
+
+        isLoadingHistory = true;
+        setButtonBusy(dom.historyBtn, true, 'Loading…', 'View History');
+        setHistoryEmpty('Loading your leave history…');
+
+        try {
+          const { ok, data, status } = await callRpc('get_my_leaves', {
+            p_emp_code: creds.empCode,
+            p_pin: creds.pin
+          });
+
+          if (!ok) {
+            const msg = (data && (data.error || data.message)) || `Could not load history (HTTP ${status}). Check your ID and PIN.`;
+            showError(msg, dom.empPin, dom.historyErr);
+            setHistoryEmpty('Unable to load history.');
+            return;
+          }
+
+          const rows = Array.isArray(data.rows) ? data.rows : [];
+          if (!rows.length) {
+            setHistoryEmpty(`No leave requests found for ${creds.empCode}.`);
+            return;
+          }
+
+          // Build rows safely with DocumentFragment (zero innerHTML / XSS-proof / faster reflow)
+          const frag = document.createDocumentFragment();
+          for (const r of rows) {
+            const rawCode = Number(r.status_code);
+            const code = rawCode === 2 || rawCode === 3 ? rawCode : 1;
+            const statusLabel = STATUS_CODE_MAP[code];
+            const typeName = LEAVE_TYPE_MAP[Number(r.type_code)] || `Type ${String(r.type_code ?? '')}`;
+            const dateRange = r.start_date === r.end_date
+              ? fmtShortDate(r.start_date)
+              : `${fmtShortDate(r.start_date)} – ${fmtShortDate(r.end_date)}`;
+
+            const item = document.createElement('div');
+            item.className = 'history-item';
+
+            const meta = document.createElement('div');
+            const datesEl = document.createElement('div');
+            datesEl.className = 'history-dates';
+            datesEl.textContent = dateRange;
+            const typeEl = document.createElement('div');
+            typeEl.className = 'history-type';
+            typeEl.textContent = typeName;
+            meta.append(datesEl, typeEl);
+
+            const pill = document.createElement('span');
+            pill.className = `pill pill-${code}`;
+            pill.textContent = statusLabel;
+
+            item.append(meta, pill);
+            frag.appendChild(item);
+          }
+          dom.historyList.textContent = '';
+          dom.historyList.appendChild(frag);
+        } catch (err) {
+          const msg = err && err.name === 'AbortError'
+            ? 'Request timed out. Please try again.'
+            : 'Network error. Please try again.';
+          showError(msg, null, dom.historyErr);
+          setHistoryEmpty(msg);
+        } finally {
+          isLoadingHistory = false;
+          setButtonBusy(dom.historyBtn, false, 'Loading…', 'View History');
+        }
+      }
+
+      // =====================================================================
+      // 6. EVENT BINDING & BOOTSTRAP (ZERO GLOBAL POLLUTION)
+      // =====================================================================
+      dom.empCode.addEventListener('input', () => clearFieldError(dom.empCode));
+      dom.empCode.addEventListener('blur', () => {
+        dom.empCode.value = dom.empCode.value.trim().toUpperCase();
+      });
+
+      dom.empPin.addEventListener('input', () => {
+        // Enforce digits only without jarring cursor reset on empty/numeric input
+        const digitsOnly = dom.empPin.value.replace(/\D/g, '').slice(0, 4);
+        if (dom.empPin.value !== digitsOnly) dom.empPin.value = digitsOnly;
+        clearFieldError(dom.empPin);
+      });
+
+      dom.startDate.addEventListener('change', syncEndDate);
+      dom.endDate.addEventListener('change', () => {
+        clearFieldError(dom.endDate);
+        updateDurationHint();
+      });
+
+      dom.form.addEventListener('submit', handleSubmit);
+      dom.historyBtn.addEventListener('click', loadMyHistory);
+
+      resetDates();
+
+      // Register Service Worker on HTTPS production origins (avoids local 404 console noise)
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
